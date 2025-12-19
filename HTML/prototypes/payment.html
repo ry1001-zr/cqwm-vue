@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>确认订单 - 视频电商平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-right: 40px;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            flex: 1;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .nav-menu a:hover {
+            color: #409eff;
+        }
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #409eff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .payment-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 20px;
+            position: relative;
+        }
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #409eff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .step.active .step-number {
+            background: #67c23a;
+        }
+        .step-label {
+            font-size: 14px;
+            color: #999;
+        }
+        .step.active .step-label {
+            color: #333;
+            font-weight: bold;
+        }
+        .step-divider {
+            position: absolute;
+            right: -20px;
+            width: 40px;
+            height: 2px;
+            background: #e0e0e0;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        .payment-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+        .payment-main {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid #eee;
+        }
+        .section:last-child {
+            border-bottom: none;
+        }
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .edit-link {
+            font-size: 14px;
+            color: #409eff;
+            text-decoration: none;
+        }
+        .address-card {
+            border: 2px solid #67c23a;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f0f9ff;
+            position: relative;
+        }
+        .address-tag {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #67c23a;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .address-info {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .address-name {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .order-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        .item-image {
+            width: 80px;
+            height: 80px;
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+        .item-info {
+            flex: 1;
+        }
+        .item-name {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .item-spec {
+            font-size: 12px;
+            color: #999;
+        }
+        .item-price {
+            text-align: right;
+        }
+        .price-now {
+            font-size: 16px;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        .price-original {
+            font-size: 12px;
+            color: #999;
+            text-decoration: line-through;
+        }
+        .quantity {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        .payment-method {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .payment-method:hover {
+            border-color: #409eff;
+        }
+        .payment-method.selected {
+            border-color: #409eff;
+            background: #f0f9ff;
+        }
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        .payment-info {
+            flex: 1;
+        }
+        .payment-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+        .payment-desc {
+            font-size: 12px;
+            color: #999;
+        }
+        .radio-indicator {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50%;
+            position: relative;
+        }
+        .payment-method.selected .radio-indicator {
+            border-color: #409eff;
+            background: #409eff;
+        }
+        .payment-method.selected .radio-indicator::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+        .payment-sidebar {
+            position: sticky;
+            top: 120px;
+        }
+        .order-summary {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .summary-row.total {
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .total-price {
+            color: #ff6b6b;
+        }
+        .summary-label {
+            color: #666;
+        }
+        .discount-row {
+            color: #67c23a;
+        }
+        .submit-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover {
+            background: #ff5252;
+        }
+        .security-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #999;
+        }
+        .coupon-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff7e6;
+            border-radius: 8px;
+            border: 1px solid #ffd591;
+        }
+        .coupon-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .coupon-item:last-child {
+            margin-bottom: 0;
+        }
+        .coupon-name {
+            color: #fa8c16;
+        }
+        .coupon-value {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        .add-coupon {
+            color: #409eff;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        .loading-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #409eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">视频电商</div>
+            <div class="nav-menu">
+                <a href="index.html">首页</a>
+                <a href="#">视频</a>
+                <a href="shopping.html">购物</a>
+                <a href="seckill.html">秒杀</a>
+                <a href="auction.html">拍卖</a>
+            </div>
+            <div class="user-area">
+                <div class="avatar"></div>
+                <span>用户名</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="payment-steps">
+            <div class="step active">
+                <div class="step-number">1</div>
+                <span class="step-label">确认订单</span>
+                <div class="step-divider"></div>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <span class="step-label">确认付款</span>
+                <div class="step-divider"></div>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <span class="step-label">支付成功</span>
+            </div>
+        </div>
+
+        <div class="payment-content">
+            <div class="payment-main"
+                <!-- 收货地址 -->
+                <div class="section"
+                    <h2 class="section-title">收货地址<a href="#" class="edit-link">修改</a></h2>
+                    <div class="address-card">
+                        <div class="address-tag">默认</div>
+                        <div class="address-info">
+                            <div>
+                                <span class="address-name">张三</span>
+                                <span>138 8888 8888</span>
+                            </div>
+                            <div>
+                                北京市 海淀区 中关村街道 知春路128号 1号楼3单元502室
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 订单商品 -->
+                <div class="section">
+                    <h2 class="section-title">订单商品</h2>
+                    <div class="order-item">
+                        <div class="item-image"></div>
+                        <div class="item-info">
+                            <div class="item-name">智能手表 健康运动监测 50米防水 心率血压血氧监测</div>
+                            <div class="item-spec">颜色：黑色 | 表带：硅胶表带</div>
+                        </div>
+                        <div class="item-price">
+                            <div class="price-now">¥299</div>
+                            <div class="price-original">¥599</div>
+                            <div class="quantity">× 1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 支付方式 -->
+                <div class="section">
+                    <h2 class="section-title">支付方式</h2>
+                    <div class="payment-methods">
+                        <div class="payment-method selected" onclick="selectPayment(this)">
+                            <div class="payment-icon">💳</div>
+                            <div class="payment-info">
+                                <div class="payment-name">支付宝</div>
+                                <div class="payment-desc">推荐使用，安全快捷</div>
+                            </div>
+                            <div class="radio-indicator"></div>
+                        </div>
+                        <div class="payment-method" onclick="selectPayment(this)">
+                            <div class="payment-icon">💰</div>
+                            <div class="payment-info">
+                                <div class="payment-name">微信支付</div>
+                                <div class="payment-desc">使用微信余额支付</div>
+                            </div>
+                            <div class="radio-indicator"></div>
+                        </div>
+                        <div class="payment-method" onclick="selectPayment(this)">
+                            <div class="payment-icon">🏦</div>
+                            <div class="payment-info">
+                                <div class="payment-name">银行卡</div>
+                                <div class="payment-desc">支持储蓄卡、信用卡</div>
+                            </div>
+                            <div class="radio-indicator"></div>
+                        </div>
+                        <div class="payment-method" onclick="selectPayment(this)">
+                            <div class="payment-icon">😊</div>
+                            <div class="payment-info">
+                                <div class="payment-name">花呗分期</div>
+                                <div class="payment-desc">可分3/6/12期，免息优惠</div>
+                            </div>
+                            <div class="radio-indicator"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-sidebar">
+                <!-- 订单摘要 -->
+                <div class="order-summary">
+                    <h3 style="margin-bottom: 20px; font-size: 16px;">订单摘要</h3>
+                    <div class="summary-row">
+                        <span class="summary-label">商品总价</span>
+                        <span>¥599</span>
+                    </div>
+                    <div class="summary-row discount-row">
+                        <span class="summary-label">限时秒杀优惠</span>
+                        <span>-¥200</span>
+                    </div>
+                    <div class="summary-row discount-row">
+                        <span class="summary-label">优惠券</span>
+                        <span>-¥100</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">运费</span>
+                        <span style="color: #67c23a;">免运费</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>实付款</span>
+                        <span class="total-price">¥299</span>
+                    </div>
+                </div>
+
+                <!-- 优惠券 -->
+                <div class="coupon-section">
+                    <div class="coupon-item">
+                        <span class="coupon-name">【新用户专享】满200减100</span>
+                        <span class="coupon-value">-¥100</span>
+                    </div>
+                    <div style="color: #666; font-size: 12px;">
+                        有效期至：2025-12-31
+                    </div>
+                    <div class="add-coupon" onclick="addCoupon()">+ 使用其他优惠券</div>
+                </div>
+
+                <!-- 提交订单 -->
+                <div class="submit-section"
+                    <button class="submit-btn" onclick="submitOrder()">立即支付</button>
+                    <div class="security-info">
+                        <span>🔒</span>
+                        <span>安全支付，保护您的隐私信息</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载提示 -->
+    <div class="loading" id="loading">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="loading-icon"></div>
+            <span>正在处理中...</span>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        function selectPayment(element) {
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+
+        function addCoupon() {
+            alert('优惠券功能开发中...');
+        }
+
+        function submitOrder() {
+            // 显示加载状态
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+
+            // 模拟支付处理
+            setTimeout(() => {
+                loading.style.display = 'none';
+
+                // 模拟支付成功
+                if (Math.random() > 0.2) {
+                    alert('支付成功！订单号：202512161234\n页面将跳转到订单详情页');
+                    // 跳转到订单详情页
+                    window.location.href = 'order-detail.html?orderId=202512161234';
+                } else {
+                    // 模拟支付失败
+                    if (confirm('支付失败：余额不足\n是否尝试其他支付方式？')) {
+                        // 用户可以选择其他支付方式
+                        selectPayment(document.querySelector('.payment-methods').children[1]);
+                    }
+                }
+            }, 2000);
+        }
+
+        // 页面加载时添加一些交互
+        window.onload = function() {
+            // 添加倒计时效果（如果有秒杀商品）
+            const countdownElements = document.querySelectorAll('.countdown');
+            countdownElements.forEach(element => {
+                let time = 15 * 60; // 15分钟
+                const timer = setInterval(() => {
+                    const minutes = Math.floor(time / 60);
+                    const seconds = time % 60;
+                    element.textContent = `剩余时间：${minutes}:${seconds.toString().padStart(2, '0')}`;
+                    time--;
+                    if (time < 0) {
+                        clearInterval(timer);
+                        element.textContent = '已结束';
+                    }
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>

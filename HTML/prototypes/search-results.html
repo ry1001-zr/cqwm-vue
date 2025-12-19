@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>搜索结果 - 视频电商平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        .header {
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-right: 40px;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            flex: 1;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .nav-menu a:hover {
+            color: #409eff;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f0f2f4;
+            padding: 8px 16px;
+            border-radius: 20px;
+            width: 400px;
+            margin-right: 20px;
+        }
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            flex: 1;
+            margin-left: 8px;
+            font-size: 14px;
+        }
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #409eff;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .search-header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .search-keyword {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .search-stats {
+            color: #999;
+            font-size: 14px;
+        }
+        .search-tabs {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 0 20px;
+            border-radius: 8px;
+        }
+        .search-tab {
+            padding: 15px 0;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        .search-tab:hover {
+            color: #409eff;
+        }
+        .search-tab.active {
+            color: #409eff;
+            border-bottom-color: #409eff;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .search-results {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .sort-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        .sort-options {
+            display: flex;
+            gap: 20px;
+        }
+        .sort-option {
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        .sort-option:hover {
+            background: #f0f2f4;
+        }
+        .sort-option.active {
+            background: #409eff;
+            color: white;
+        }
+        .result-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .result-item:hover {
+            background: #fafafa;
+        }
+        .result-thumbnail {
+            width: 200px;
+            height: 120px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .result-duration {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .result-info {
+            flex: 1;
+        }
+        .result-title {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .result-desc {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .result-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: #999;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        .product-item {
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: box-shadow 0.3s;
+        }
+        .product-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: #f8f8f8;
+            position: relative;
+        }
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .product-info {
+            padding: 15px;
+        }
+        .product-name {
+            font-size: 14px;
+            margin-bottom: 8px;
+            min-height: 40px;
+        }
+        .product-price {
+            color: #ff6b6b;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .product-original-price {
+            color: #999;
+            font-size: 12px;
+            text-decoration: line-through;
+        }
+        .product-stats {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+        .no-results {
+            text-align: center;
+            padding: 80px 20px;
+            color: #999;
+        }
+        .no-results-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .related-keywords {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .related-keywords h4 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .keyword-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .keyword-tag {
+            padding: 5px 12px;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .keyword-tag:hover {
+            background: #409eff;
+            color: white;
+            border-color: #409eff;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+        .page-item {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .page-item:hover {
+            border-color: #409eff;
+        }
+        .page-item.active {
+            background: #409eff;
+            color: white;
+            border-color: #409eff;
+        }
+        .search-suggestions {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .suggestion-box {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+        .suggestion-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .suggestion-item:hover {
+            background: #f0f2f4;
+        }
+        .suggestion-count {
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">视频电商</div>
+            <div class="nav-menu">
+                <a href="index.html">首页</a>
+                <a href="#">视频</a>
+                <a href="shopping.html">购物</a>
+                <a href="seckill.html">秒杀</a>
+                <a href="auction.html">拍卖</a>
+            </div>
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" placeholder="智能手表" value="智能手表">
+            </div>
+            <div class="user-area">
+                <div class="avatar"></div>
+                <span>用户名</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="search-header">
+            <h1 class="search-keyword">"智能手表"</h1>
+            <p class="search-stats">找到相关结果 1,234 个（0.35秒）</p>
+        </div>
+
+        <div class="related-keywords"
+            <h4>相关搜索</h4>
+            <div class="keyword-tags">
+                <span class="keyword-tag">运动手表</span>
+                <span class="keyword-tag">智能手环</span>
+                <span class="keyword-tag">苹果手表</span>
+                <span class="keyword-tag">小米手表</span>
+                <span class="keyword-tag">华为手表</span>
+            </div>
+        </div>
+
+        <div class="search-tabs"
+            <div class="search-tab active" onclick="switchTab('all')">综合</div>
+            <div class="search-tab" onclick="switchTab('videos')">视频 (234)</div>
+            <div class="search-tab" onclick="switchTab('products')">商品 (856)</div>
+            <div class="search-tab" onclick="switchTab('users')">用户 (144)</div>
+        </div>
+
+        <div id="all" class="tab-content active">
+            <div class="search-results">
+                <div class="sort-bar">
+                    <h3 style="font-size: 16px;">综合结果</h3>
+                    <div class="sort-options">
+                        <div class="sort-option active">相关度</div>
+                        <div class="sort-option">最新发布</div>
+                        <div class="sort-option">最多播放</div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-thumbnail">
+                        <div class="result-duration">10:25</div>
+                    </div>
+                    <div class="result-info">
+                        <h3 class="result-title">2025年最值得买的智能手表推荐</h3>
+                        <p class="result-desc">本期视频为大家带来2025年最值得购买的5款智能手表，包括苹果Watch Series 10、华为Watch GT 4、小米手表S3等，详细对比它们的功能、续航、价格，帮你选择最适合的智能穿戴设备...</p>
+                        <div class="result-meta">
+                            <span>12.3万播放</span>
+                            <span>UP主：科技评测</span>
+                            <span>2天前</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="product-grid">
+                    <div class="product-item">
+                        <div class="product-image">
+                            <div class="product-badge">促销中</div>
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">智能手表 运动健康监测 50米防水</div>
+                            <div class="product-price">¥299</div>
+                            <div class="product-original-price">¥599</div>
+                            <div class="product-stats">月销2000+ | 好评率98%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="videos" class="tab-content">
+            <div class="search-results">
+                <div class="sort-bar">
+                    <h3 style="font-size: 16px;">视频结果 (234)</h3>
+                    <div class="sort-options">
+                        <div class="sort-option active">相关度</div>
+                        <div class="sort-option">最新发布</div>
+                        <div class="sort-option">最多播放</div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-thumbnail">
+                        <div class="result-duration">15:30</div>
+                    </div>
+                    <div class="result-info">
+                        <h3 class="result-title">【2025智能手表横评】7大品牌深度对比测试</h3>
+                        <p class="result-desc">我们对市面上7款热门智能手表进行了为期两周的深度测试，从功能、续航、准确性、价格等多个维度进行评分...关键词：智能手表对比、智能穿戴设备评测</p>
+                        <div class="result-meta">
+                            <span>8.7万播放</span>
+                            <span>UP主：数码实验室</span>
+                            <span>一周前</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <div class="result-thumbnail">
+                        <div class="result-duration">08:45</div>
+                    </div>
+                    <div class="result-info">
+                        <h3 class="result-title">预算500元以内，性价比最高的智能手表推荐</h3>
+                        <p class="result-desc">本期推荐5款500元内性价比超高的智能手表，包括小米手环、华为手环、Redmi手表等，适合学生党和预算有限的朋友...关键词：智能手环推荐、便宜智能手表、学生党手表</p>
+                        <div class="result-meta">
+                            <span>5.2万播放</span>
+                            <span>UP主：小白科技</span>
+                            <span>3天前</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pagination">
+                <div class="page-item">上一页</div>
+                <div class="page-item active">1</div>
+                <div class="page-item">2</div>
+                <div class="page-item">3</div>
+                <div class="page-item">...</div>
+                <div class="page-item">23</div>
+                <div class="page-item">下一页</div>
+            </div>
+        </div>
+
+        <div id="products" class="tab-content">
+            <div class="search-results">
+                <div class="sort-bar">
+                    <h3 style="font-size: 16px;">商品结果 (856)</h3>
+                    <div class="sort-options">
+                        <div class="sort-option active">综合</div>
+                        <div class="sort-option">销量</div>
+                        <div class="sort-option">价格</div>
+                        <div class="sort-option">好评</div>
+                    </div>
+                </div>
+
+                <div class="product-grid">
+                    <div class="product-item">
+                        <div class="product-image"></div>
+                        <div class="product-info">
+                            <div class="product-name">Apple Watch Series 10 智能手表 GPS版 45mm</div>
+                            <div class="product-price">¥3,299</div>
+                            <div class="product-stats">月销500+ | 好评率97%</div>
+                        </div>
+                    </div>
+                    <div class="product-item">
+                        <div class="product-image">
+                            <div class="product-badge">限时特惠</div>
+                        </div>
+                        <div class="product-info">
+                            <div class="product-name">华为手表 GT4 运动智能手表 心率血氧监测</div>
+                            <div class="product-price">¥1,688</div>
+                            <div class="product-original-price">¥1,888</div>
+                            <div class="product-stats">月销1200+ | 好评率96%</div>
+                        </div>
+                    </div>
+                    <div class="product-item">
+                        <div class="product-image"></div>
+                        <div class="product-info">
+                            <div class="product-name">小米手表S3 智能运动手表 蓝牙通话 eSIM独立通话</div>
+                            <div class="product-price">¥999</div>
+                            <div class="product-stats">月销800+ | 好评率94%</div>
+                        </div>
+                    </div>
+                    <div class="product-item">
+                        <div class="product-image"></div>
+                        <div class="product-info">
+                            <div class="product-name">OPPO手表 SE 全智能手表 运动健康监测 长续航</div>
+                            <div class="product-price">¥1,299</div>
+                            <div class="product-stats">月销600+ | 好评率95%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <div class="page-item">上一页</div>
+                    <div class="page-item active">1</div>
+                    <div class="page-item">2</div>
+                    <div class="page-item">3</div>
+                    <div class="page-item">...</div>
+                    <div class="page-item">86</div>
+                    <div class="page-item">下一页</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="users" class="tab-content">
+            <div class="search-results">
+                <div class="sort-bar">
+                    <h3 style="font-size: 16px;">用户结果 (144)</h3>
+                    <div class="sort-options">
+                        <div class="sort-option active">相关度</div>
+                        <div class="sort-option">粉丝数</div>
+                    </div>
+                </div>
+
+                <div class="no-results"
+                    <div class="no-results-icon">🔍</div>
+                    <h3>暂无相关用户</h3>
+                    <p>试试其他关键词吧，或者搜索视频和商品</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            // 切换搜索标签
+            document.querySelectorAll('.search-tab').forEach(t => t.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // 切换内容区域
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+        }
+
+        // 处理搜索建议
+        const searchInput = document.querySelector('.search-box input');
+        let suggestionBox = null;
+
+        searchInput.addEventListener('focus', function() {
+            if (!suggestionBox) {
+                createSuggestionBox();
+            }
+            showSuggestions();
+        });
+
+        function createSuggestionBox() {
+            const searchBox = document.querySelector('.search-box');
+            suggestionBox = document.createElement('div');
+            suggestionBox.className = 'suggestion-box';
+            suggestionBox.style.position = 'absolute';
+            suggestionBox.style.top = '50px';
+            suggestionBox.style.left = '0';
+            suggestionBox.style.right = '0';
+            suggestionBox.style.background = 'white';
+            suggestionBox.style.border = '1px solid #e0e0e0';
+            suggestionBox.style.borderRadius = '8px';
+            suggestionBox.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+            suggestionBox.style.display = 'none';
+            suggestionBox.style.zIndex = '1000';
+
+            const parent = searchBox.parentElement;
+            parent.style.position = 'relative';
+            parent.appendChild(suggestionBox);
+        }
+
+        function showSuggestions() {
+            suggestionBox.innerHTML = `
+                <div class="suggestion-item">
+                    <span>智能手表 2025新款</span>
+                    <span class="suggestion-count">1.2k</span>
+                </div>
+                <div class="suggestion-item">
+                    <span>小米智能手表</span>
+                    <span class="suggestion-count">856</span>
+                </div>
+                <div class="suggestion-item">
+                    <span>智能手表 500元内</span>
+                    <span class="suggestion-count">432</span>
+                </div>
+            `;
+            suggestionBox.style.display = 'block';
+        }
+
+        // 点击页面其他地方隐藏搜索建议
+        document.addEventListener('click', function(e) {
+            if (suggestionBox && !searchInput.contains(e.target) && !suggestionBox.contains(e.target)) {
+                suggestionBox.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

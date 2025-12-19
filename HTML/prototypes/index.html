@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频电商平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        .header {
+            background: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            height: 60px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-right: 40px;
+        }
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            flex: 1;
+        }
+        .nav-menu a {
+            text-decoration: none;
+            color: #333;
+            font-size: 16px;
+            transition: color 0.3s;
+        }
+        .nav-menu a:hover {
+            color: #409eff;
+        }
+        .nav-menu a.active {
+            color: #409eff;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #f0f2f4;
+            padding: 8px 16px;
+            border-radius: 20px;
+            width: 300px;
+            margin-right: 20px;
+        }
+        .search-box input {
+            border: none;
+            background: none;
+            outline: none;
+            flex: 1;
+            margin-left: 8px;
+        }
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #409eff;
+        }
+        .carousel {
+            height: 400px;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .carousel-item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 48px;
+        }
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+        }
+        .indicator.active {
+            background: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            margin-bottom: 40px;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        .more {
+            color: #409eff;
+            text-decoration: none;
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .video-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .video-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .video-cover {
+            width: 100%;
+            height: 160px;
+            background: #ddd;
+            position: relative;
+        }
+        .video-duration {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .video-info {
+            padding: 12px;
+        }
+        .video-title {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .video-stats {
+            font-size: 12px;
+            color: #999;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+        .page-item {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .page-item:hover {
+            background: #f0f2f4;
+        }
+        .page-item.active {
+            background: #409eff;
+            color: white;
+            border-color: #409eff;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">视频电商</div>
+            <div class="nav-menu">
+                <a href="#" class="active">首页</a>
+                <a href="#">视频</a>
+                <a href="#">购物</a>
+                <a href="#">秒杀</a>
+                <a href="#">拍卖</a>
+            </div>
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" placeholder="搜索视频或商品">
+            </div>
+            <div class="user-area">
+                <div class="avatar"></div>
+                <span>用户名</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="carousel">
+        <div class="carousel-item">轮播图推荐内容</div>
+        <div class="carousel-indicators">
+            <div class="indicator active"></div>
+            <div class="indicator"></div>
+            <div class="indicator"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">推荐视频</h2>
+                <a href="#" class="more">查看更多</a>
+            </div>
+            <div class="video-grid">
+                <div class="video-card">
+                    <div class="video-cover">
+                        <div class="video-duration">10:25</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">精彩视频标题示例</div>
+                        <div class="video-stats">12.3万播放 · 456弹幕</div>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <div class="video-cover">
+                        <div class="video-duration">15:30</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">另一个热门视频</div>
+                        <div class="video-stats">8.7万播放 · 234弹幕</div>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <div class="video-cover">
+                        <div class="video-duration">8:15</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">收藏了这个视频</div>
+                        <div class="video-stats">5.2万播放 · 123弹幕</div>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <div class="video-cover">
+                        <div class="video-duration">12:45</div>
+                    </div>
+                    <div class="video-info">
+                        <div class="video-title">今日推荐视频</div>
+                        <div class="video-stats">3.4万播放 · 89弹幕</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">限时秒杀</h2>
+                <a href="#" class="more">查看更多</a>
+            </div>
+            <div class="video-grid">
+                <div class="video-card">
+                    <div class="video-cover"></div>
+                    <div class="video-info">
+                        <div class="video-title">【限时秒杀】热门商品1</div>
+                        <div class="video-stats"><span style="color: #ff6b6b; font-weight: bold;">¥99 原价¥299</span></div>
+                    </div>
+                </div>
+                <div class="video-card">
+                    <div class="video-cover"></div>
+                    <div class="video-info">
+                        <div class="video-title">【限时秒杀】热门商品2</div>
+                        <div class="video-stats"><span style="color: #ff6b6b; font-weight: bold;">¥199 原价¥499</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="pagination">
+            <div class="page-item">上一页</div>
+            <div class="page-item active">1</div>
+            <div class="page-item">2</div>
+            <div class="page-item">3</div>
+            <div class="page-item">下一页</div>
+        </div>
+    </div>
+</body>
+</html>
